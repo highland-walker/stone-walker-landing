@@ -1,0 +1,134 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { site, path, formatDate, photo } from '../../lib/content';
+import Icon from '../../components/Icon.astro';
+const { posts } = site;
+---
+
+<Layout
+  title="Blog"
+  description="Wettkampfberichte, Ergebnisse und Videos der Stone Walker aus Fürstenwalde an der Spree."
+>
+  <div class="tartan-rule"></div>
+  <section class="wrap section">
+    <p class="kicker">Stone Walker e.V.</p>
+    <h1 class="display">
+      Vereinsblog<span class="period">.</span>
+    </h1>
+    <div class="posts">
+      {posts.map((post) => {
+        const img = post.featuredImage && photo(post.featuredImage);
+        return (
+          <article>
+            {img && (
+              <img src={img.url} alt={img.alt} width={img.width} height={img.height} loading="lazy" />
+            )}
+            <time datetime={post.publishDate}>{formatDate(post.publishDate)}</time>
+            <h2>
+              <a href={path('/' + post.slug + '/')}>{post.title}</a>
+            </h2>
+            <p>{post.excerpt}</p>
+            <span class="textlink">
+              Weiterlesen <Icon name="arrow" size={18} />
+            </span>
+          </article>
+        );
+      })}
+    </div>
+    {!posts.length && <p>Wir arbeiten an neuen Beiträgen.</p>}
+    {posts.length > 9 && (
+      <button class="btn red" type="button" hidden>
+        Mehr laden <Icon name="plus" />
+      </button>
+    )}
+  </section>
+</Layout>
+<script>
+  const more = document.querySelector<HTMLButtonElement>('.posts + button');
+  if (more) {
+    const cards = [...document.querySelectorAll<HTMLElement>('.posts article')];
+    const batch = 9;
+    let visible = batch;
+    function update() {
+      const page = Number(new URLSearchParams(location.search).get('seite'));
+      visible = Number.isSafeInteger(page) && page > 0 ? batch * page : batch;
+      cards.forEach((card, i) => {
+        card.hidden = i >= visible;
+      });
+      more!.hidden = visible >= cards.length;
+    }
+    more.onclick = () => {
+      const next = cards[visible];
+      const url = new URL(location.href);
+      url.searchParams.set('seite', String(visible / batch + 1));
+      history.pushState({}, '', url);
+      update();
+      next?.querySelector('a')?.focus();
+    };
+    window.addEventListener('popstate', update);
+    update();
+  }
+</script>
+<style>
+  h1 {
+    font-size: clamp(56px, 8vw, 114px);
+    margin-bottom: 48px;
+  }
+  .posts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+    gap: 38px;
+  }
+  article {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border-top: 2px solid currentColor;
+    padding-top: 26px;
+  }
+  article:hover,
+  article:focus-within {
+    border-color: var(--red);
+  }
+  article img {
+    width: 100%;
+    aspect-ratio: 16/9;
+    object-fit: cover;
+    margin-bottom: 20px;
+  }
+  time {
+    font-size: 14px;
+    font-weight: 800;
+    color: #b11e11;
+  }
+  h2 {
+    font-size: clamp(23px, 2.1vw, 31px);
+    line-height: 1.18;
+    font-weight: 850;
+    letter-spacing: -0.03em;
+    margin: 12px 0 16px;
+    text-wrap: balance;
+    hyphens: manual;
+    overflow-wrap: anywhere;
+  }
+  article p {
+    color: #545353;
+    line-height: 1.65;
+    margin-bottom: 24px;
+  }
+  a:after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .textlink {
+    margin-top: auto;
+  }
+  article:hover .textlink {
+    color: var(--red);
+  }
+  button {
+    display: flex;
+    margin: 62px auto 0;
+  }
+</style>

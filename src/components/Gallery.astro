@@ -1,0 +1,64 @@
+---
+import { site, photo } from '../lib/content';
+import Icon from './Icon.astro';
+const images = site.gallery.images.map(photo);
+---
+
+<section id="galerie" class="wrap section">
+  <p class="kicker">Galerie</p>
+  <h2 class="display">{site.gallery.title}</h2>
+  <div class="photogrid">
+    {images.map(({ alt, url, width, height }) => (
+      <a href={url} aria-label={'Foto öffnen – ' + alt}>
+        <img src={url} alt={alt} width={width} height={height} loading="lazy" />
+        <Icon name="plus" size={19} />
+      </a>
+    ))}
+  </div>
+</section>
+<dialog id="viewer" aria-label="Bildergalerie">
+  <button class="circle close" aria-label="Schließen" autofocus>
+    <Icon name="close" />
+  </button>
+  <figure>
+    <div id="view-photo"></div>
+    <figcaption aria-live="polite"></figcaption>
+  </figure>
+  <button class="circle previous" aria-label="Vorheriges Foto">
+    <Icon name="back" />
+  </button>
+  <button class="circle next" aria-label="Nächstes Foto">
+    <Icon name="arrow" />
+  </button>
+</dialog>
+<script>
+  const viewer = document.querySelector<HTMLDialogElement>('#viewer')!;
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.photogrid a'));
+  let index = 0;
+  function select(n: number) {
+    index = (n + links.length) % links.length;
+    const img = links[index].querySelector('img')!.cloneNode() as HTMLImageElement;
+    img.loading = 'eager';
+    viewer.querySelector('#view-photo')!.replaceChildren(img);
+    viewer.querySelector('figcaption')!.textContent =
+      index + 1 + ' / ' + links.length + '  ·  ' + img.alt;
+  }
+  links.forEach((link, i) =>
+    link.addEventListener('click', (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || !viewer.showModal) return;
+      e.preventDefault();
+      select(i);
+      viewer.showModal();
+    }),
+  );
+  viewer.querySelector('.close')!.addEventListener('click', () => viewer.close());
+  viewer.querySelector('.previous')!.addEventListener('click', () => select(index - 1));
+  viewer.querySelector('.next')!.addEventListener('click', () => select(index + 1));
+  viewer.addEventListener('click', (e) => {
+    if (e.target === viewer) viewer.close();
+  });
+  viewer.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') select(index + 1);
+    if (e.key === 'ArrowLeft') select(index - 1);
+  });
+</script>

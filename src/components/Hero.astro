@@ -1,0 +1,84 @@
+---
+import { site, photo, path } from '../lib/content';
+import Icon from './Icon.astro';
+const { homepage } = site;
+const slides = homepage.heroImages.map(photo);
+const [first, ...rest] = homepage.title.split(' ');
+---
+
+<section class="hero" aria-label={homepage.welcome} aria-roledescription="Karussell">
+  <div class="hero-shots">
+    {slides.map(({ url, alt, width, height }, i) => (
+      <img
+        src={url}
+        alt={alt}
+        width={width}
+        height={height}
+        fetchpriority={i === 0 ? 'high' : 'low'}
+        loading={i === 0 ? 'eager' : 'lazy'}
+        aria-hidden={i !== 0 ? 'true' : undefined}
+      />
+    ))}
+  </div>
+  <div class="wrap hero-inner">
+    <div class="hero-copy">
+      <p class="kicker">
+        {site.settings.title.replaceAll('-', ' ')} <span>·</span> Fürstenwalde
+      </p>
+      <h1 class="display">
+        {first}
+        {rest.length > 0 && (
+          <>
+            <br />
+            {rest.join(' ')}
+          </>
+        )}
+        <span class="period">.</span>
+      </h1>
+      <div class="flex flex-wrap gap-4">
+        <a class="btn red" href="#verein">
+          Verein entdecken <Icon name="down" size={19} />
+        </a>
+        <a class="btn outline" href={path('/blog/')}>
+          Zum Blog <Icon name="arrow" size={19} />
+        </a>
+      </div>
+    </div>
+    {slides.length > 1 && (
+      <div class="slide-control items-center gap-3" hidden>
+        <div class="counter flex items-center gap-3" aria-hidden="true">
+          <span>01</span>
+          <i></i>
+          {String(slides.length).padStart(2, '0')}
+        </div>
+        <span class="sr-only" aria-live="polite"></span>
+        <button class="circle" aria-label="Vorheriges Bild">
+          <Icon name="back" />
+        </button>
+        <button class="circle" aria-label="Nächstes Bild">
+          <Icon name="arrow" />
+        </button>
+      </div>
+    )}
+  </div>
+</section>
+<div class="tartan-rule"></div>
+<script>
+  const control = document.querySelector<HTMLElement>('.slide-control');
+  if (control) {
+    const images = Array.from(document.querySelectorAll<HTMLImageElement>('.hero-shots img'));
+    let current = 0;
+    const show = (delta: number) => {
+      current = (current + delta + images.length) % images.length;
+      images.forEach((img, i) => {
+        img.setAttribute('aria-hidden', String(i !== current));
+      });
+      control.querySelector('.counter span')!.textContent = String(current + 1).padStart(2, '0');
+      control.querySelector('.sr-only')!.textContent = images[current].alt;
+      control.style.setProperty('--progress', ((current + 1) / images.length) * 100 + '%');
+    };
+    control.hidden = false;
+    control.querySelectorAll('button').forEach((btn, i) => (btn.onclick = () => show(i ? 1 : -1)));
+    show(0);
+  }
+</script>

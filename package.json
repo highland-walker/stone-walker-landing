@@ -1,0 +1,44 @@
+{
+  "name": "stone-walker-webpage",
+  "type": "module",
+  "private": true,
+  "version": "1.0.0",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "dev": "astro dev --port 4321",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "migrate:extract": "python3 -B migration/extract.py && node migration/images.mjs && npm run migrate:validate",
+    "migrate:validate": "node migration/validate.ts",
+    "migrate:contentful": "node --env-file-if-exists=.env migration/import.ts",
+    "test": "node --test tests/*.test.ts",
+    "test:browser": "node tests/browser.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "3.7.4",
+    "@contentful/rich-text-html-renderer": "17.2.3",
+    "@contentful/rich-text-types": "17.2.7",
+    "@fontsource-variable/manrope": "5.3.0",
+    "@fontsource/anton": "6.0.2",
+    "@tailwindcss/vite": "4.3.3",
+    "astro": "7.3.2",
+    "sharp": "0.35.4",
+    "tailwindcss": "4.3.3",
+    "zod": "4.6.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.10",
+    "@types/node": "24.13.5",
+    "playwright-core": "1.65.1",
+    "prettier": "3.9.8",
+    "prettier-plugin-astro": "1.1.2",
+    "typescript": "6.0.3"
+  },
+  "allowScripts": {
+    "esbuild": true,
+    "sharp": true
+  }
+}

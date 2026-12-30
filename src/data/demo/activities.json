@@ -1,0 +1,26 @@
+[
+  {
+    "title": "Highland Games",
+    "description": "Die Highland Games sind traditionelle Veranstaltungen, die in Schottland und anderen Ländern mit einer großen schottischen Diaspora im Frühling und Sommer stattfinden, um die schottische und keltische Kultur zu feiern, insbesondere die der schottischen Highlands, und beinhalten sportliche Wettkämpfe wie Pfeifen- und Trommelmusik, Tanz und schottische Schwergewichtsathletik sowie Unterhaltung und Ausstellungen, die mit anderen Aspekten der schottischen und gälischen Kulturen zusammenhängen.",
+    "order": 1,
+    "image": "sw-media-137",
+    "url": "https://www.visitscotland.com/de-de/things-to-do/events/highland-games",
+    "label": "Mehr erfahren"
+  },
+  {
+    "title": "Tauziehen",
+    "description": "Tauziehen oder Seilziehen ist eine Mannschaftssportart, die dem Kräftemessen zweier Mannschaften dient, bei der an je einer Hälfte eines langen Seiles gezogen wird, bis die Mitte des Seils eine vorher festgelegte Markierung überschreitet. In Schottland wird diese Sportart auch \"Tug of War\" genannt.",
+    "order": 2,
+    "image": "sw-media-268",
+    "url": "https://www.visitscotland.com/things-to-do/events/highland-games",
+    "label": "Mehr erfahren"
+  },
+  {
+    "title": "Training",
+    "description": "Kraft- und Explosivtraining sind effektive Methoden, um die Maximalkraft und Explosivität zu steigern, indem man Übungen wie Kniebeugen, Kreuzheben und Bankdrücken durchführt und die intermuskuläre Koordination optimiert, um die Schnelligkeit und Explosivität zu verbessern. Diese Methoden sind bei den Athleten der Highland Games Tagesprogramm.",
+    "order": 3,
+    "image": "sw-media-136",
+    "url": "https://www.youtube.com/@SpreeHighlands",
+    "label": "Mehr auf YouTube"
+  }
+]

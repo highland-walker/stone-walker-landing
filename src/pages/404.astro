@@ -1,0 +1,18 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { path } from '../lib/content';
+import Icon from '../components/Icon.astro';
+---
+
+<Layout title="Seite nicht gefunden" noindex>
+  <div class="tartan-rule"></div>
+  <section class="wrap section">
+    <p class="kicker">Fehler 404</p>
+    <h1 class="display text-6xl">
+      Seite nicht gefunden<span class="period">.</span>
+    </h1>
+    <a class="btn red mt-10" href={path('/')}>
+      <Icon name="back" /> Zur Startseite
+    </a>
+  </section>
+</Layout>

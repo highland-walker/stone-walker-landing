@@ -1,0 +1,83 @@
+---
+import Layout from '../layouts/Layout.astro';
+import RichText from '../components/RichText.astro';
+import Icon from '../components/Icon.astro';
+import { site, photo, path, formatDate } from '../lib/content';
+import type { Site, Post } from '../lib/schema';
+
+export function getStaticPaths() {
+  return [...site.posts, ...site.legal].map((entry) => ({
+    params: { slug: entry.slug },
+    props: { entry },
+  }));
+}
+interface Props {
+  entry: Post | Site['legal'][number];
+}
+const { entry } = Astro.props;
+const post = 'publishDate' in entry ? entry : undefined;
+const banner = post?.featuredImage ? photo(post.featuredImage) : undefined;
+const index = post ? site.posts.findIndex((p) => p.slug === post.slug) : -1;
+const older = index >= 0 ? site.posts[index + 1] : undefined;
+---
+
+<Layout
+  title={entry.title}
+  description={post?.excerpt ?? entry.title + ' – ' + site.settings.title}
+  image={post?.featuredImage}
+  article={post ? { published: post.publishDate, updated: post.updatedDate } : undefined}
+>
+  <div class="tartan-rule"></div>
+  <article class="wrap section reading">
+    <a class="textlink" href={path(post ? '/blog/' : '/')}>
+      <Icon name="back" size={18} />
+      {post ? 'Alle Beiträge' : 'Startseite'}
+    </a>
+    {post && (
+      <time class="kicker" datetime={post.publishDate}>
+        {formatDate(post.publishDate)}
+      </time>
+    )}
+    <h1 class="display">{entry.title}</h1>
+    {banner && (
+      <img class="mb-10" src={banner.url} alt={banner.alt} width={banner.width} height={banner.height} />
+    )}
+    <RichText document={entry.content} />
+    {post && (
+      <div class="more">
+        <a class="textlink" href={path('/blog/')}>
+          <Icon name="back" size={18} />
+          Zum Blog
+        </a>
+        {older && (
+          <a class="textlink" href={path('/' + older.slug + '/')}>
+            Älterer Beitrag <Icon name="arrow" size={18} />
+          </a>
+        )}
+      </div>
+    )}
+  </article>
+</Layout>
+<style>
+  .reading {
+    max-width: 790px;
+    padding-top: clamp(35px, 4vw, 70px);
+  }
+  .reading > a {
+    margin-bottom: 40px;
+  }
+  h1 {
+    font-size: clamp(38px, 5.1vw, 76px);
+    margin-bottom: 42px;
+    line-height: 1.11;
+    hyphens: auto;
+  }
+  .more {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    margin-top: 55px;
+    padding-top: 26px;
+    border-top: 1px solid #d3d2cc;
+  }
+</style>

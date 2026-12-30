@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.astro/
+.env*
+!.env.example
+*.log
+*.sql*
+*.zip
+.DS_Store
+__pycache__/
+.migration/
+test-results/

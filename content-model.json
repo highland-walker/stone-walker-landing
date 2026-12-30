@@ -1,0 +1,366 @@
+{
+  "contentTypes": [
+    {
+      "sys": {
+        "id": "siteSettings"
+      },
+      "name": "Website",
+      "displayField": "title",
+      "fields": [
+        {
+          "id": "title",
+          "name": "Name",
+          "required": true,
+          "localized": false,
+          "type": "Symbol"
+        },
+        {
+          "id": "email",
+          "name": "E-Mail",
+          "required": true,
+          "localized": false,
+          "type": "Symbol"
+        },
+        {
+          "id": "facebook",
+          "name": "Facebook",
+          "required": true,
+          "localized": false,
+          "type": "Symbol"
+        },
+        {
+          "id": "youtube",
+          "name": "YouTube",
+          "required": true,
+          "localized": false,
+          "type": "Symbol"
+        },
+        {
+          "id": "crest",
+          "name": "Wappen",
+          "required": true,
+          "localized": false,
+          "type": "Link",
+          "linkType": "Asset"
+        },
+        {
+          "id": "tartan",
+          "name": "Tartan",
+          "required": true,
+          "localized": false,
+          "type": "Link",
+          "linkType": "Asset"
+        }
+      ]
+    },
+    {
+      "sys": {
+        "id": "homepage"
+      },
+      "name": "Startseite",
+      "displayField": "title",
+      "fields": [
+        {
+          "id": "title",
+          "name": "Überschrift",
+          "required": true,
+          "localized": false,
+          "type": "Symbol"
+        },
+        {
+          "id": "welcome",
+          "name": "Begrüßung",
+          "required": true,
+          "localized": false,
+          "type": "Symbol"
+        },
+        {
+          "id": "quote",
+          "name": "Motto",
+          "required": true,
+          "localized": false,
+          "type": "Symbol"
+        },
+        {
+          "id": "intro",
+          "name": "Über uns",
+          "required": true,
+          "localized": false,
+          "type": "Text"
+        },
+        {
+          "id": "heroImages",
+          "name": "Titelbilder",
+          "required": true,
+          "localized": false,
+          "type": "Array",
+          "items": {
+            "type": "Link",
+            "linkType": "Asset"
+          },
+          "validations": [
+            {
+              "size": {
+                "min": 1
+              }
+            }
+          ]
+        },
+        {
+          "id": "teamImage",
+          "name": "Vereinsfoto",
+          "required": true,
+          "localized": false,
+          "type": "Link",
+          "linkType": "Asset"
+        },
+        {
+          "id": "trainingTitle",
+          "name": "Training",
+          "required": true,
+          "localized": false,
+          "type": "Symbol"
+        },
+        {
+          "id": "trainingText",
+          "name": "Aufruf",
+          "required": true,
+          "localized": false,
+          "type": "Text"
+        }
+      ]
+    },
+    {
+      "sys": {
+        "id": "activity"
+      },
+      "name": "Sportart",
+      "displayField": "title",
+      "fields": [
+        {
+          "id": "title",
+          "name": "Sportart",
+          "required": true,
+          "localized": false,
+          "type": "Symbol"
+        },
+        {
+          "id": "order",
+          "name": "Reihenfolge",
+          "required": true,
+          "localized": false,
+          "type": "Integer"
+        },
+        {
+          "id": "image",
+          "name": "Foto",
+          "required": true,
+          "localized": false,
+          "type": "Link",
+          "linkType": "Asset"
+        },
+        {
+          "id": "description",
+          "name": "Beschreibung",
+          "required": true,
+          "localized": false,
+          "type": "Text"
+        },
+        {
+          "id": "url",
+          "name": "Link",
+          "required": true,
+          "localized": false,
+          "type": "Symbol"
+        },
+        {
+          "id": "label",
+          "name": "Linktext",
+          "required": true,
+          "localized": false,
+          "type": "Symbol"
+        }
+      ]
+    },
+    {
+      "sys": {
+        "id": "gallery"
+      },
+      "name": "Galerie",
+      "displayField": "title",
+      "fields": [
+        {
+          "id": "title",
+          "name": "Titel",
+          "required": true,
+          "localized": false,
+          "type": "Symbol"
+        },
+        {
+          "id": "images",
+          "name": "Fotos",
+          "required": true,
+          "localized": false,
+          "type": "Array",
+          "items": {
+            "type": "Link",
+            "linkType": "Asset"
+          },
+          "validations": [
+            {
+              "size": {
+                "min": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sys": {
+        "id": "legalPage"
+      },
+      "name": "Rechtliches",
+      "displayField": "title",
+      "fields": [
+        {
+          "id": "title",
+          "name": "Seitentitel",
+          "required": true,
+          "localized": false,
+          "type": "Symbol"
+        },
+        {
+          "id": "slug",
+          "name": "Pfad",
+          "required": true,
+          "localized": false,
+          "type": "Symbol",
+          "validations": [
+            {
+              "unique": true
+            },
+            {
+              "regexp": {
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+              }
+            }
+          ]
+        },
+        {
+          "id": "content",
+          "name": "Inhalt",
+          "required": true,
+          "localized": false,
+          "type": "RichText",
+          "validations": [
+            {
+              "enabledNodeTypes": [
+                "heading-2",
+                "heading-3",
+                "heading-4",
+                "ordered-list",
+                "unordered-list",
+                "blockquote",
+                "hr",
+                "hyperlink",
+                "table"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sys": {
+        "id": "blogPost"
+      },
+      "name": "Blogbeitrag",
+      "displayField": "title",
+      "fields": [
+        {
+          "id": "title",
+          "name": "Titel",
+          "required": true,
+          "localized": false,
+          "type": "Symbol"
+        },
+        {
+          "id": "wpId",
+          "name": "WordPress-ID",
+          "required": false,
+          "localized": false,
+          "type": "Integer"
+        },
+        {
+          "id": "slug",
+          "name": "Pfad",
+          "required": true,
+          "localized": false,
+          "type": "Symbol",
+          "validations": [
+            {
+              "unique": true
+            },
+            {
+              "regexp": {
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+              }
+            }
+          ]
+        },
+        {
+          "id": "publishDate",
+          "name": "Veröffentlicht am",
+          "required": true,
+          "localized": false,
+          "type": "Date"
+        },
+        {
+          "id": "updatedDate",
+          "name": "Aktualisiert am",
+          "required": false,
+          "localized": false,
+          "type": "Date"
+        },
+        {
+          "id": "excerpt",
+          "name": "Kurztext",
+          "required": true,
+          "localized": false,
+          "type": "Text"
+        },
+        {
+          "id": "content",
+          "name": "Beitrag",
+          "required": true,
+          "localized": false,
+          "type": "RichText",
+          "validations": [
+            {
+              "enabledNodeTypes": [
+                "heading-2",
+                "heading-3",
+                "heading-4",
+                "ordered-list",
+                "unordered-list",
+                "blockquote",
+                "hr",
+                "hyperlink",
+                "table"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "featuredImage",
+          "name": "Titelbild",
+          "required": false,
+          "localized": false,
+          "type": "Link",
+          "linkType": "Asset"
+        }
+      ]
+    }
+  ]
+}

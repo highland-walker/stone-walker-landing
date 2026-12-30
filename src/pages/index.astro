@@ -1,0 +1,64 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Hero from '../components/Hero.astro';
+import Gallery from '../components/Gallery.astro';
+import Icon from '../components/Icon.astro';
+import { site, photo } from '../lib/content';
+const { homepage, settings, activities } = site;
+const team = photo(homepage.teamImage);
+---
+
+<Layout>
+  <Hero />
+  <section id="verein" class="wrap section club">
+    <div>
+      <p class="kicker">Über uns</p>
+      <h2 class="display">
+        {homepage.quote}
+        <span class="period">.</span>
+      </h2>
+      <p class="copy">{homepage.intro}</p>
+      <a class="textlink" href="#sportarten">
+        Unsere Sportarten <Icon name="down" size={18} />
+      </a>
+    </div>
+    <figure>
+      <img src={team.url} alt={team.alt} width={team.width} height={team.height} />
+    </figure>
+  </section>
+  <section id="sportarten">
+    <div class="wrap section">
+      <p class="kicker">Sportarten</p>
+      <h2 class="display">Unsere Leidenschaften</h2>
+      <div class="activities">
+        {activities.map((item) => {
+          const img = photo(item.image);
+          return (
+            <article>
+              <img src={img.url} alt={img.alt} width={img.width} height={img.height} loading="lazy" />
+              <h3 class="display">{item.title}</h3>
+              <p>{item.description}</p>
+              <a class="textlink" href={item.url} aria-label={item.label + ' – ' + item.title}>
+                {item.label}
+                <Icon name="external" size={18} />
+              </a>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+  <Gallery />
+  <section id="kontakt">
+    <div class="wrap flex flex-wrap items-center justify-between gap-8">
+      <div>
+        <p class="kicker">Kontakt</p>
+        <h2 class="display">{homepage.trainingTitle}</h2>
+        <p>{homepage.trainingText}</p>
+      </div>
+      <a class="btn red" href={'mailto:' + settings.email}>
+        Kontaktiere uns <Icon name="external" />
+      </a>
+    </div>
+  </section>
+</Layout>

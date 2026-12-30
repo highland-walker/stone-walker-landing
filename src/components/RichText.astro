@@ -1,0 +1,134 @@
+---
+import { documentToHtmlString } from '@contentful/rich-text-html-renderer';
+import { BLOCKS, INLINES, type Document } from '@contentful/rich-text-types';
+interface Props {
+  document: Document;
+}
+const escapeAttribute = (s: string) =>
+  s.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+const body = documentToHtmlString(Astro.props.document, {
+  preserveWhitespace: true,
+  renderNode: {
+    [BLOCKS.TABLE]: (node, next) =>
+      '<div class="table-wrap" role="region" aria-label="Ergebnisse" tabindex="0"><table><tbody>' +
+      next(node.content) +
+      '</tbody></table></div>',
+    [INLINES.HYPERLINK]: (node, next) => {
+      const uri = String(node.data.uri);
+      const content = next(node.content);
+      if (!/^(https?:\/\/|mailto:|tel:)/i.test(uri)) return content;
+      const video = /^https:\/\/youtu\.be\/([\w-]{11})$/.exec(uri);
+      const href = escapeAttribute(uri);
+      if (video)
+        return (
+          '<a class="video" data-video="' +
+          video[1] +
+          '" href="' +
+          href +
+          '"><span aria-hidden="true">▶</span>' +
+          content +
+          ' ansehen</a>'
+        );
+      return '<a href="' + href + '">' + content + '</a>';
+    },
+  },
+});
+---
+
+<div class="rich" set:html={body} />
+{body.includes('data-video=') && (
+  <p class="video-note">Erst beim Abspielen wird eine Verbindung zu YouTube hergestellt.</p>
+)}
+<script>
+  document.querySelectorAll<HTMLAnchorElement>('.video').forEach((link) => {
+    link.onclick = (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+      e.preventDefault();
+      const iframe = document.createElement('iframe');
+      iframe.title = link.textContent || 'YouTube';
+      iframe.allow = 'autoplay; encrypted-media; picture-in-picture';
+      iframe.allowFullscreen = true;
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+      iframe.src = 'https://www.youtube-nocookie.com/embed/' + link.dataset.video + '?autoplay=1';
+      link.replaceWith(iframe);
+      iframe.focus();
+    };
+  });
+</script>
+<style is:global>
+  .rich {
+    line-height: 1.85;
+    font-size: clamp(16px, 1.3vw, 19px);
+    overflow-wrap: anywhere;
+  }
+  .rich > * + * {
+    margin-top: 1.25em;
+  }
+  .rich p:empty {
+    display: none;
+  }
+  .rich :is(h2, h3, h4) {
+    line-height: 1.2;
+    font-size: 1.5em;
+    font-weight: 850;
+  }
+  .rich ol,
+  .rich ul {
+    padding-left: 1.4em;
+    list-style: revert;
+  }
+  .rich blockquote {
+    border-left: 4px solid var(--red);
+    padding-left: 16px;
+  }
+  .rich a {
+    color: #b41e15;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .rich .video {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 1em;
+    background: #ecebe6;
+    color: var(--ink);
+    font-weight: 750;
+    text-decoration: none;
+  }
+  .video span {
+    color: var(--red);
+  }
+  .rich .video:hover {
+    background: #e2e0d8;
+  }
+  .rich iframe {
+    width: 100%;
+    aspect-ratio: 16/9;
+  }
+  .video-note {
+    margin-top: 18px;
+    font-size: 14px;
+  }
+  .table-wrap {
+    overflow: auto;
+  }
+  .rich table {
+    width: 100%;
+    min-width: 380px;
+    font-size: 0.95em;
+  }
+  .rich td,
+  .rich th {
+    padding: 8px 14px;
+    text-align: left;
+    border-bottom: 1px solid #d5d4ce;
+  }
+  .rich th {
+    background: var(--ink);
+    color: white;
+  }
+  .rich tr:nth-child(even) {
+    background: #f0efe9;
+  }
+</style>
