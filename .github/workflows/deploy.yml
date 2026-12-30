@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  repository_dispatch:
+    types: [contentful-publish]
 
 permissions:
   contents: read
@@ -25,6 +27,15 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm test
+      - name: Check Contentful configuration
+        env:
+          SPACE_ID: ${{ secrets.CONTENTFUL_SPACE_ID }}
+          DELIVERY: ${{ secrets.CONTENTFUL_DELIVERY_TOKEN }}
+        run: |
+          if [ -z "$SPACE_ID" ] || [ -z "$DELIVERY" ]; then
+            echo "::error::Set CONTENTFUL_SPACE_ID and CONTENTFUL_DELIVERY_TOKEN in repository secrets before deploying."
+            exit 1
+          fi
       - id: pages
         uses: actions/configure-pages@v5
       - name: Build from published Contentful content

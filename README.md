@@ -36,21 +36,33 @@ The extractor targets this specific backup. It selects only published, unprotect
 
 The homepage uses the Elementor text, club motto, activity descriptions, contact details and gallery. The introductory paragraph and a video-only post excerpt were written for the redesign. The 15 selected images include the crest, tartan, team and competition photos. Re-extraction checks the expected public post IDs. Review the extractor and checks before using a different database dump.
 
-## Connect Contentful
+## Connect the Stone Walker space
 
-Copy `.env.example` to `.env` and select a dedicated space/environment. Set `CONTENTFUL_SPACE_ID`, `CONTENTFUL_ENVIRONMENT`, and `CONTENTFUL_REGION` (`us` or `eu` for EU data residency). The six content types are described in [content-model.json](content-model.json). The importer uses the target environment's default locale for German content.
+On this Mac the ignored `.env` already selects the Stone Walker space and the `master` environment. On a fresh checkout, copy `.env.example` to `.env`, set `CONTENTFUL_SPACE_ID`, and check the environment and region. Use `us` for standard Contentful accounts or `eu` for EU data residency. Leave `CONTENT_SOURCE=demo` for local development.
 
-1. Provide a local `CONTENTFUL_MANAGEMENT_TOKEN` for model creation, asset uploads and entry writes. Run the offline dry run first.
-2. Run `npm run migrate:contentful` to create and activate missing types and write asset and entry drafts. Expect 19 entries and 15 assets on a fresh target. The script processes uploaded images and creates linked entries. It uses stable IDs, skips published records and stops on conflicting edited entry drafts. Review changes in the CMS.
-3. Publish approved content in Contentful. Alternatively, `npm run migrate:contentful -- --publish` processes the same import and publishes matching drafts, assets first. Avoid using this switch on edited drafts. Remove the management token from the local environment after migration.
-4. Set `CONTENT_SOURCE=contentful` and a read-only `CONTENTFUL_DELIVERY_TOKEN`. Run `npm run build` and check `npm run preview`. Missing settings or incomplete required content will fail the build.
+Run **`npm run cms:connect`** in a terminal on macOS or Linux. In the Stone Walker space, open **Settings → CMA tokens** and create a [personal access token](https://www.contentful.com/developers/docs/references/authentication/). Paste it into the hidden prompt only. The command keeps this credential in memory and leaves the global CLI login unchanged.
 
-Publish one site settings entry, one homepage, one gallery, the activities and an Impressum. To enable the privacy page and footer link, publish an approved `legalPage` with the slug `datenschutz`. Review the original Impressum and contact details before launch. The backup's generic draft privacy text has not been published.
+1. Check the printed space name and environment. The command checks for incompatible types and duplicate single-page entries before requesting publication.
+2. Approve the import to create the six types, 15 assets and 19 entries in a fresh space. Published records are skipped and conflicting entry drafts are preserved. The importer uses the default locale for the German content. The [model](content-model.json) includes a homepage, site settings, three activities, a gallery, the Impressum and 12 blog posts.
+3. The command creates or reuses a dedicated [delivery key](https://www.contentful.com/developers/docs/references/content-management-api/api-keys/) for the selected environment, verifies the original slugs through the Delivery API and saves the read-only key in the ignored `.env.local` with private file permissions. It then builds the published site locally. Use `npm run build:cms` and `npm run preview` to repeat that check.
+4. Choose whether to deploy through GitHub Pages. You can resume **only this step** with `npm run cms:connect -- --github-only` after the import. Revoke any temporary setup credentials when finished. Keep the delivery key active.
 
-Contentful references are documented in the [management API overview](https://www.contentful.com/developers/docs/references/content-management-api/overview/) and [asset upload guide](https://www.contentful.com/developers/docs/references/content-management-api/uploads/).
+The CMS renders new articles based on their slug and publication date. Enter dates with a time and timezone. Provide image descriptions for alt text. Publish linked assets before publishing an entry. Keep exactly one published homepage, settings entry, gallery and Impressum. Publish a `legalPage` with slug `datenschutz` when approved privacy text is ready.
 
-## Deploy later
+### Other setup options
 
-When the destination repository is known, enable GitHub Pages with GitHub Actions. Add `CONTENTFUL_SPACE_ID` and `CONTENTFUL_DELIVERY_TOKEN` as Actions secrets. Set the repository variables `CONTENTFUL_ENVIRONMENT` and `CONTENTFUL_REGION` as needed. Keep management credentials local.
+- `npm run cms:setup` checks the target without remote writes using a local management token or the saved Contentful CLI login.
+- `npm run migrate:contentful` creates drafts when you supply a local `CONTENTFUL_MANAGEMENT_TOKEN`. Review the drafts in Contentful. `npm run cms:setup -- --publish` imports and publishes matching drafts.
+- `npm run cms:setup -- --github` verifies published content using the delivery token and configures GitHub. No management token is required for this step.
 
-The workflow builds published content on pushes to main and manual dispatch. Run it again after CMS changes. It derives the site origin and base path from [GitHub Pages configuration](https://github.com/actions/configure-pages). Locally the defaults are `https://www.stone-walker.de` and `/`. No DNS or custom-domain change is performed by this project.
+## GitHub Pages
+
+The setup uses the GitHub CLI to configure `highland-walker/stone-walker-landing`. The current GitHub user needs repository admin access. A Git SSH deploy key alone cannot manage repository settings. If the CLI account lacks access, the terminal can accept a temporary fine-grained GitHub token restricted to that repository. Give it Actions, Secrets and Variables read/write permissions and Pages read access. Creating a new Pages site also requires [Pages and Administration write permissions](https://docs.github.com/en/rest/pages/pages). You can instead enable Pages with GitHub Actions under repository settings before setup.
+
+The setup sets the repository secrets `CONTENTFUL_SPACE_ID` and `CONTENTFUL_DELIVERY_TOKEN` through standard input. It sets `CONTENTFUL_ENVIRONMENT` and `CONTENTFUL_REGION` as variables and dispatches [the deployment workflow](https://github.com/highland-walker/stone-walker-landing/actions/workflows/deploy.yml). Management credentials stay local. Existing Pages sites using a different publishing source require an explicit change to GitHub Actions.
+
+### Updating the live site
+
+This is a static website. After publishing edits in Contentful, run **Build and deploy Stone Walker → Run workflow** on `main`. A push to `main` also rebuilds from the Delivery API. An existing integration can request a rebuild using a [repository dispatch](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#repository_dispatch) with event type `contentful-publish`. No Contentful webhook is created automatically.
+
+Site origin and base path come from [GitHub Pages configuration](https://github.com/actions/configure-pages). No DNS changes are required for local testing.
