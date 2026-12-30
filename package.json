@@ -16,7 +16,7 @@
     "migrate:contentful": "node --env-file-if-exists=.env migration/import.ts",
     "test": "node --test tests/*.test.ts",
     "test:browser": "node tests/browser.mjs",
-    "cms:setup": "node --env-file-if-exists=.env --env-file-if-exists=.env.local migration/setup.ts",
+    "cms:setup": "node migration/setup.ts",
     "build:cms": "CONTENT_SOURCE=contentful astro build",
     "cms:connect": "bash migration/connect.sh"
   },

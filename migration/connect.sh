@@ -4,7 +4,7 @@ set +x
 set -euo pipefail
 
 run_setup() {
-  node --env-file-if-exists=.env --env-file-if-exists=.env.local migration/setup.ts "$@"
+  node migration/setup.ts "$@"
 }
 if [[ ! -t 0 ]]; then
   echo 'Open this command in a local terminal, or use npm run cms:setup for noninteractive use.' >&2
@@ -17,7 +17,13 @@ if [[ "${1:-}" != "--github-only" ]]; then
   printf '\n'
   [[ -n "$CONTENTFUL_MANAGEMENT_TOKEN" ]] || exit 1
   export CONTENTFUL_MANAGEMENT_TOKEN
-  run_setup
+  # Only repeat the read-only check after the user grants organization access.
+  until run_setup; do
+    status=$?
+    [[ "$status" == 77 ]] || exit "$status"
+    read -r -p 'After authorizing the token, press Enter to retry, or q to quit. ' choice
+    [[ -z "$choice" ]] || exit 77
+  done
   read -r -p 'Publish the Stone Walker import to the space shown above? [y/N] ' choice
   [[ "$choice" =~ ^[Yy]$ ]] || exit 0
   run_setup --publish

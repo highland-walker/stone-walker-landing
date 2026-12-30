@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spaceClient, verifyPublication } from '../migration/bootstrap.ts';
+import { OrganizationGrantRequired, spaceClient, verifyPublication } from '../migration/bootstrap.ts';
 import { records } from '../migration/records.ts';
 import { demo } from '../src/lib/demo.ts';
 const cfg = { space: 'test-space', environment: 'master', region: 'us', token: 'fake-management' };
@@ -11,7 +11,21 @@ test('permission failures and conflicting models stop before any writes', async 
     if (init?.method !== 'GET') writes++;
     return Response.json({ sys: { id: 'OrganizationAccessGrantRequired' } }, { status: 401 });
   };
-  await assert.rejects(spaceClient(cfg, refused).inspect(), /OrganizationAccessGrantRequired/);
+  await assert.rejects(spaceClient(cfg, refused).inspect(), (error) => {
+    assert(error instanceof OrganizationGrantRequired);
+    assert.match(error.message, /OrganizationAccessGrantRequired for test-space/);
+    assert.match(error.message, /account\/profile\/cma_tokens/);
+    assert.match(error.message, /Authorize access/);
+    assert(!error.message.includes(cfg.token));
+    return true;
+  });
+  const invalid: typeof fetch = async () =>
+    Response.json({ sys: { id: 'AccessTokenInvalid' } }, { status: 401 });
+  await assert.rejects(spaceClient(cfg, invalid).inspect(), (error) => {
+    assert(error instanceof Error && !(error instanceof OrganizationGrantRequired));
+    assert.match(error.message, /AccessTokenInvalid/);
+    return true;
+  });
   const conflict: typeof fetch = async (url, init) => {
     if (init?.method !== 'GET') writes++;
     const path = new URL(String(url)).pathname;

@@ -2,9 +2,14 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { spaceClient, verifyPublication } from './bootstrap.ts';
+import { OrganizationGrantRequired, spaceClient, verifyPublication } from './bootstrap.ts';
 import { validateExport } from './records.ts';
 import { importSite } from './management.ts';
+
+// Shell values (including the hidden prompt) take priority over both files.
+for (const file of ['.env.local', '.env']) {
+  if (existsSync(file)) process.loadEnvFile(file);
+}
 
 const repository = 'highland-walker/stone-walker-landing';
 const options = process.argv.slice(2);
@@ -97,5 +102,5 @@ async function setup() {
 }
 setup().catch((e) => {
   console.error(e.message);
-  process.exitCode = 1;
+  process.exitCode = e instanceof OrganizationGrantRequired ? 77 : 1;
 });

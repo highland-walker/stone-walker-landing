@@ -9,6 +9,18 @@ type Item = { sys: { id: string; contentType?: { sys: { id: string } }; publishe
 type Type = Item & { fields: { id: string; type: string }[] };
 type Key = { name: string; accessToken: string; environments?: Item[] };
 
+export class OrganizationGrantRequired extends Error {
+  constructor(space: string) {
+    super(
+      'Contentful 401 OrganizationAccessGrantRequired for ' +
+        space +
+        '\nOpen https://app.contentful.com/account/profile/cma_tokens and find this token.' +
+        '\nChoose “Authorize access” for the organization that owns the space.' +
+        '\nIf the organization is missing, check your account and membership with its administrator.',
+    );
+  }
+}
+
 export function spaceClient(config: Config, request = fetch) {
   const { management } = endpoints(config);
   const base = management.split('/environments/')[0];
@@ -30,6 +42,9 @@ export function spaceClient(config: Config, request = fetch) {
     });
     if (!res.ok) {
       const reason = await res.json().catch(() => ({}));
+      if (res.status === 401 && reason.sys?.id === 'OrganizationAccessGrantRequired') {
+        throw new OrganizationGrantRequired(config.space!);
+      }
       throw Error(
         'Contentful ' +
           res.status +
