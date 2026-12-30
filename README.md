@@ -65,6 +65,14 @@ The setup sets the repository secrets `CONTENTFUL_SPACE_ID` and `CONTENTFUL_DELI
 
 ### Updating the live site
 
-This is a static website. After publishing edits in Contentful, run **Build and deploy Stone Walker → Run workflow** on `main`. A push to `main` also rebuilds from the Delivery API. An existing integration can request a rebuild using a [repository dispatch](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#repository_dispatch) with event type `contentful-publish`. No Contentful webhook is created automatically.
+GitHub Pages serves a static build of published Contentful entries. Changes go live only on a push to `main` or a manual deployment. After publishing content, open [Build and deploy Stone Walker](https://github.com/highland-walker/stone-walker-landing/actions/workflows/deploy.yml), choose **Run workflow**, select **main**, and confirm. There is no timer or webhook.
+
+The workflow runs `npm run build:cms` and verifies the output before uploading it. It checks canonical URLs, site-relative paths, referenced Contentful images, and exclusion of the delivery token and local demo assets. The demo remains available via `npm run dev`. For a local check of the GitHub project URL use these commands.
+
+```sh
+export SITE_URL=https://highland-walker.github.io BASE_PATH=/stone-walker-landing/
+npm run build:cms
+node --env-file=.env --env-file=.env.local tests/pages.mjs
+```
 
 Site origin and base path come from [GitHub Pages configuration](https://github.com/actions/configure-pages). No DNS changes are required for local testing.
